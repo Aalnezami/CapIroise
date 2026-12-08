@@ -40,6 +40,16 @@ enum class Rayons(
     R500(500, "KM")
 }
 
+enum class DepartDe(
+    val label: String,
+    val icone: String
+) {
+    NIMPORTOU("N'importe où", "🧭"),
+    ARRETBUS("Arrêt de bus", "🚌"),
+    PARKING("Parking", "🅿️"),
+    GARE("Gare", "🚉")
+}
+
 data class Parcours(
     val nom : String,
     val depart : String,
@@ -47,5 +57,7 @@ data class Parcours(
     val distanceKM : Double,
     val niveau : NiveauRando,
     val typeRando : TypeRando,
-    val conseilRepli : String
+    val conseilRepli : String,
+    val pointsTrace: List<Pair<Double, Double>>,
+    val photos: List<String>
 )

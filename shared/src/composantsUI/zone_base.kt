@@ -88,6 +88,10 @@ fun Zonebase(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
+                                GalerieParcours(
+                                    parcours.photos
+                                )
+
                                 Text(
                                     text = parcours.nom,
                                     fontWeight = FontWeight.Bold,
@@ -123,10 +127,8 @@ fun Zonebase(
                                             color = Color.ArdoiseFoncee
                                         )
                                     }
-                                }
 
-                                // Badge NiveauRando
-                                Row {
+                                    // Badge NiveauRando
                                     Box(
                                         modifier = Modifier
                                             .background(
@@ -173,82 +175,138 @@ fun Zonebase(
             border = BorderStroke(1.dp, Color(0xFFD8E2E8)),
             shape = RoundedCornerShape(10.dp)
         ) {
+            // Exemple d'ajustement dans la colonne de droite de Zonebase :
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // 1. La carte MapLibre (prend tout l'espace restant en hauteur)
+                // 1. Carte qui s'adapte à la hauteur restante
                 CarteCapIroise(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(350.dp)
-                        .border(1.dp, Color(0xFFD8E2E8))
+                        .weight(1f)
+                        .clip(RoundedCornerShape(10.dp))
+                        .border(1.dp, Color(0xFFD8E2E8), RoundedCornerShape(10.dp))
                 )
 
-                // 2. Fiche récapitulative du parcours sélectionné en bas
+                // 2. Fiche du parcours ouvert
                 val parcours = parcoursSelectionne
                 if (parcours != null) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color.White,
+                        border = BorderStroke(1.5.dp, Color.BleuIroise.copy(alpha = 0.45f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(
-                                text = parcours.nom,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.ArdoiseFoncee
-                            )
-                            Text(
-                                text = "${parcours.niveau.icone} ${parcours.niveau.label} • ${parcours.distanceKM} km",
-                                fontSize = 14.sp,
-                                color = parcours.niveau.couleurAccent,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
+                            // Bandeau indiquant clairement que la fiche est ouverte + bouton fermer
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .background(Color.BleuIroise.copy(alpha = 0.12f))
+                                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                                    ) {
+                                        Text(
+                                            text = "● Détails ouverts",
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Color.BleuIroise
+                                        )
+                                    }
+                                    Text(
+                                        text = parcours.nom,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.ArdoiseFoncee
+                                    )
+                                }
 
-                        Text(
-                            text = "Trajet : ${parcours.depart} → ${parcours.arrivee} (${parcours.typeRando.icone} ${parcours.typeRando.label})",
-                            fontSize = 14.sp,
-                            color = Color.DarkGray
-                        )
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "${parcours.niveau.icone} ${parcours.niveau.label} • ${parcours.distanceKM} km",
+                                        fontSize = 13.sp,
+                                        color = parcours.niveau.couleurAccent,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .background(Color.FondDoux)
+                                            .clickable { parcoursSelectionne = null }
+                                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                                    ) {
+                                        Text(
+                                            text = "✕",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.ArdoiseFoncee
+                                        )
+                                    }
+                                }
+                            }
 
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = Color.FondDoux,
-                            border = BorderStroke(1.dp, Color(0xFFD8E2E8)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.padding(10.dp)) {
-                                Text(
-                                    text = "Conseil de repli",
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.BleuIroise,
-                                    fontSize = 13.sp
-                                )
-                                Text(
-                                    text = parcours.conseilRepli,
-                                    color = Color.ArdoiseFoncee,
-                                    fontSize = 13.sp
+                            Text(
+                                text = "Trajet : ${parcours.depart} → ${parcours.arrivee} (${parcours.typeRando.icone} ${parcours.typeRando.label})",
+                                fontSize = 13.sp,
+                                color = Color.DarkGray
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = Color.FondDoux,
+                                    border = BorderStroke(1.dp, Color(0xFFD8E2E8)),
+                                    modifier = Modifier.weight(1.15f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(
+                                            text = "Conseil de repli",
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.BleuIroise,
+                                            fontSize = 13.sp
+                                        )
+                                        Text(
+                                            text = parcours.conseilRepli,
+                                            color = Color.ArdoiseFoncee,
+                                            fontSize = 13.sp
+                                        )
+                                    }
+                                }
+
+                                GalerieRepliParcours(
+                                    photos = parcours.photos,
+                                    modifier = Modifier.weight(1f)
                                 )
                             }
                         }
-                    }
-                } else {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color.FondDoux,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = "Sélectionnez un itinéraire dans la liste à gauche pour afficher sa fiche et son conseil de repli.",
-                            color = Color.DarkGray,
-                            fontSize = 13.sp,
-                            modifier = Modifier.padding(12.dp)
-                        )
                     }
                 }
             }
@@ -263,7 +321,13 @@ val listeParcoursFictifs = listOf(
         distanceKM = 12.5,
         niveau = NiveauRando.MODERE,
         typeRando = TypeRando.FALAISES,
-        conseilRepli = "Repli possible par la route côtière D85 en cas de vent fort."
+        conseilRepli = "Repli possible par la route côtière D85 en cas de vent fort.",
+        pointsTrace = listOf(
+            48.3605 to -4.7736,
+            48.3450 to -4.7710,
+            48.3304 to -4.7738
+        ),
+        photos = listOf("douaniers_1", "douaniers_2", "douaniers_3")
     ),
     Parcours(
         nom = "Boucle du Moulin Blanc",
@@ -272,7 +336,13 @@ val listeParcoursFictifs = listOf(
         distanceKM = 6.2,
         niveau = NiveauRando.FACILE,
         typeRando = TypeRando.LITTORAL,
-        conseilRepli = "Passage abrité par le vallon du Stang-Alar."
+        conseilRepli = "Passage abrité par le vallon du Stang-Alar.",
+        pointsTrace = listOf(
+            48.3935 to -4.4430,
+            48.3870 to -4.4320,
+            48.3935 to -4.4430
+        ),
+        photos = listOf("moulin_1", "moulin_2")
     ),
     Parcours(
         nom = "Cap de la Chèvre",
@@ -281,6 +351,12 @@ val listeParcoursFictifs = listOf(
         distanceKM = 14.0,
         niveau = NiveauRando.DIFFICILE,
         typeRando = TypeRando.VUE_PANORAMIQUE,
-        conseilRepli = "Sentier intérieur boisé vers Saint-Hernot."
+        conseilRepli = "Sentier intérieur boisé vers Saint-Hernot.",
+        pointsTrace = listOf(
+            48.2275 to -4.5440,
+            48.2050 to -4.5520,
+            48.1835 to -4.5585
+        ),
+        photos = listOf("chevre_1", "chevre_2", "chevre_3", "chevre_4")
     )
 )
