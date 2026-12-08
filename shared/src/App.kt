@@ -45,31 +45,7 @@ fun App() {
                 .background(Color.FondDoux)
         ) {
             // 3. Barre du haut connectée aux états
-            TopBarCapIroise(
-                filtreDepart = filtreDepart,
-                onDepartChange = { filtreDepart = it },
-                filtreArrivee = filtreArrivee,
-                onArriveeChange = { filtreArrivee = it },
-                onInverserClick = {
-                    val temp = filtreDepart
-                    filtreDepart = filtreArrivee
-                    filtreArrivee = temp
-                },
-                onResetClick = {
-                    filtreDepart = ""
-                    filtreArrivee = ""
-                    niveauSelectionne = null
-                    typeSelectionne = null
-                },
-                niveauSelectionne = niveauSelectionne,
-                onNiveauClick = { niveau ->
-                    niveauSelectionne = if (niveauSelectionne == niveau) null else niveau
-                },
-                typeSelectionne = typeSelectionne,
-                onTypeClick = { type ->
-                    typeSelectionne = if (typeSelectionne == type) null else type
-                }
-            )
+            TopBarCapIroise()
 
             // 4. Zone principale placée juste en dessous grâce à weight(1f)
             Zonebase(

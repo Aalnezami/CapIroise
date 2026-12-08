@@ -39,13 +39,11 @@ fun LogoCapIroise(modifier: Modifier = Modifier) {
             }
             drawPath(path = aiguille, color = Color.White)
         }
-        Column {
-            Text(
-                text = "CapIroise",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = Color.ArdoiseFoncee
-            )
-        }
+        Text(
+            text = "CapIroise",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = Color.ArdoiseFoncee
+        )
     }
 }

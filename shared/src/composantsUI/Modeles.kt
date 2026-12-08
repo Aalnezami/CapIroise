@@ -26,6 +26,20 @@ enum class TypeRando(
     FAUNE("Faune", "🦅")
 }
 
+enum class Rayons(
+    val perimetre : Int,
+    val unite : String
+){
+    R5(5, "KM"),
+    R10(10, "KM"),
+    R20(20, "KM"),
+    R30(30, "KM"),
+    R40(40, "KM"),
+    R50(50, "KM"),
+    R100(100, "KM"),
+    R500(500, "KM")
+}
+
 data class Parcours(
     val nom : String,
     val depart : String,

@@ -1,25 +1,120 @@
 package composantsUI
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+
+
+/**
+ * Filtre sous forme de liste déroulante pour n'importe quelle liste d'options.
+ * Permet de sélectionner une valeur ou de revenir à "Tous" (null).
+ */
+@Composable
+fun FiltreMenu(
+    titre: String,
+    texteActuel: String,
+    options: List<String>,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    maxLargeurChamp : Dp = 220.dp
+) {
+    var ouvert by remember { mutableStateOf(false) }
+
+    Box(
+        modifier = modifier,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .height(36.dp)
+                .widthIn(min = 180.dp, max = maxLargeurChamp)
+                .background(Color.White, RoundedCornerShape(8.dp))
+                .border(1.dp, Color(0xFFD0D7DE), RoundedCornerShape(8.dp))
+                .clickable { ouvert = true }
+                .padding(horizontal = 10.dp)
+                .fillMaxWidth()
+        ) {
+            Text(
+                text = "$titre :",
+                style = MaterialTheme.typography.labelMedium,
+                color = Color(0xFF64748B)
+            )
+            Text(
+                text = texteActuel,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.ArdoiseFoncee
+            )
+            Text(
+                text = if (ouvert) "▴" else "▾",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color(0xFF64748B)
+            )
+        }
+
+        DropdownMenu(
+            expanded = ouvert,
+            onDismissRequest = { ouvert = false },
+            containerColor = Color.White
+        ) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = option,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.ArdoiseFoncee
+                        )
+                    },
+                    onClick = {
+                        onSelect(option)
+                        ouvert = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Bandeau supérieur de CapIroise : identité visuelle, recherche départ/arrivée
+ * et action de réinitialisation.
+ *
+ * Fonctionne en mode autonome (états internes par défaut) ou contrôlé depuis
+ * l'extérieur via les paramètres optionnels.
+ */
 @Composable
 fun TopBarCapIroise(
     modifier: Modifier = Modifier,
@@ -28,24 +123,18 @@ fun TopBarCapIroise(
     filtreArrivee: String? = null,
     onArriveeChange: ((String) -> Unit)? = null,
     onInverserClick: (() -> Unit)? = null,
-    onResetClick: (() -> Unit)? = null,
-    niveauSelectionne: NiveauRando? = null,
-    onNiveauClick: ((NiveauRando) -> Unit)? = null,
-    typeSelectionne: TypeRando? = null,
-    onTypeClick: ((TypeRando) -> Unit)? = null
+    onResetClick: (() -> Unit)? = null
 ) {
+    // États locaux utilisés uniquement si le parent ne fournit pas de contrôle externe
     var departInterne by remember { mutableStateOf("") }
     var arriveeInterne by remember { mutableStateOf("") }
-    var niveauInterne by remember { mutableStateOf<NiveauRando?>(null) }
-    var typeInterne by remember { mutableStateOf<TypeRando?>(null) }
-
     val departActuel = filtreDepart ?: departInterne
     val arriveeActuelle = filtreArrivee ?: arriveeInterne
-    val niveauActuel = if (onNiveauClick != null) niveauSelectionne else niveauInterne
-    val typeActuel = if (onTypeClick != null) typeSelectionne else typeInterne
 
     Card(
-        modifier = modifier.fillMaxWidth().padding(12.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, Color(0xFFD8E2E8)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
@@ -60,143 +149,87 @@ fun TopBarCapIroise(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // identité de l'application
                 LogoCapIroise()
 
-                OutlinedTextField(
-                    value = departActuel,
-                    onValueChange = { onDepartChange?.invoke(it) ?: run { departInterne = it } },
-                    label = { Text("Départ (ex. Brest)") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f)
+                // barre de recherche
+                SearchBar(
+                    modifier = Modifier.weight(1f),
+                    filtreDepart = filtreDepart,
+                    onDepartChange = onDepartChange,
+                    filtreArrivee = filtreArrivee,
+                    onArriveeChange = onArriveeChange,
+                    onInverserClick = onInverserClick
                 )
 
-                OutlinedTextField(
-                    value = arriveeActuelle,
-                    onValueChange = { onArriveeChange?.invoke(it) ?: run { arriveeInterne = it } },
-                    label = { Text("Arrivée (ex. Le Conquet)") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f)
-                )
-
-                Button(
-                    onClick = {
-                        if (onInverserClick != null) {
-                            onInverserClick()
-                        } else {
-                            val temp = departInterne
-                            departInterne = arriveeInterne
-                            arriveeInterne = temp
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.FondDoux,
-                        contentColor = Color.ArdoiseFoncee
-                    )
-                ) {
-                    Text("⇄ Inverser")
-                }
-
-                TextButton(
+                // réinitialisation des filtres
+                OutlinedButton(
                     onClick = {
                         if (onResetClick != null) {
                             onResetClick()
                         } else {
                             departInterne = ""
                             arriveeInterne = ""
-                            niveauInterne = null
-                            typeInterne = null
                         }
-                    }
+                    },
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, Color(0xFFD8E2E8)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = Color.BleuIroise
+                    )
                 ) {
-                    Text("Réinitialiser", color = Color.BleuIroise)
+                    Text("Réinitialiser")
                 }
+
+                // icônes d'action rapide favoris, profil, notif ...
+                ActionsRapides()
             }
 
-            // Niveaux avec icône + couleurAccent
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = Color.BleuIroise
+            )
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Niveau :", fontWeight = FontWeight.SemiBold, color = Color.ArdoiseFoncee)
-                NiveauRando.entries.forEach { niveau ->
-                    val actif = niveauActuel == niveau
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = if (actif) niveau.couleurAccent else Color.FondDoux,
-                        border = BorderStroke(
-                            1.dp,
-                            if (actif) niveau.couleurAccent else Color(0xFFCBD5E1)
-                        ),
-                        modifier = Modifier.clickable {
-                            if (onNiveauClick != null) {
-                                onNiveauClick(niveau)
-                            } else {
-                                niveauInterne = if (niveauInterne == niveau) null else niveau
-                            }
-                        }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Text(text = niveau.icone, style = MaterialTheme.typography.labelSmall)
-                            Text(
-                                text = niveau.label,
-                                color = if (actif) Color.White else Color.ArdoiseFoncee,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-                }
-            }
+            ){
+                var niveauSelectionne by remember { mutableStateOf<NiveauRando?>(null) }
+                var typeSelectionne by remember { mutableStateOf<TypeRando?>(null) }
+                var rayonSelectionne by remember { mutableStateOf<Rayons?>(null) }
 
-            // Types de rando depuis TypeRando.entries (icône + label)
-            @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = "Type :",
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.ArdoiseFoncee,
-                    modifier = Modifier.align(Alignment.CenterVertically)
-                )
-                TypeRando.entries.forEach { type ->
-                    val actif = typeActuel == type
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (actif) Color.BleuIroise else Color(0xFFF3F4F6),
-                        border = BorderStroke(
-                            1.dp,
-                            if (actif) Color.BleuIroise else Color(0xFFE5E7EB)
-                        ),
-                        modifier = Modifier.clickable {
-                            if (onTypeClick != null) {
-                                onTypeClick(type)
-                            } else {
-                                typeInterne = if (typeInterne == type) null else type
-                            }
+                val optionsNiveau = listOf("Tous") + NiveauRando.entries.map { "${it.icone} ${it.label}" }
+                val optionsType = listOf("Tous") + TypeRando.entries.map { "${it.icone} ${it.label}" }
+                val optionsRayons = listOf("Tous") + Rayons.entries.map { "Dans un rayons de ${it.perimetre} ${it.unite}" }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FiltreMenu(
+                        titre = "Rayon",
+                        texteActuel = rayonSelectionne?.let { "Dans un rayon de ${it.perimetre} ${it.unite}" } ?: "Tous",
+                        options = optionsRayons,
+                        onSelect = { choisi ->
+                            rayonSelectionne = Rayons.entries.find { "${it.perimetre} ${it.unite}" == choisi }
                         }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Text(text = type.icone, style = MaterialTheme.typography.labelSmall)
-                            Text(
-                                text = type.label,
-                                color = if (actif) Color.White else Color.ArdoiseFoncee,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (actif) FontWeight.SemiBold else FontWeight.Normal
-                            )
+                    )
+
+                    FiltreMenu(
+                        titre = "Niveau",
+                        texteActuel = niveauSelectionne?.let { "${it.icone} ${it.label}" } ?: "Tous",
+                        options = optionsNiveau,
+                        onSelect = { choisi ->
+                            niveauSelectionne = NiveauRando.entries.find { "${it.icone} ${it.label}" == choisi }
                         }
-                    }
+                    )
+
+                    FiltreMenu(
+                        titre = "Type",
+                        texteActuel = typeSelectionne?.let { "${it.icone} ${it.label}" } ?: "Tous",
+                        options = optionsType,
+                        onSelect = { choisi ->
+                            typeSelectionne = TypeRando.entries.find { "${it.icone} ${it.label}" == choisi }
+                        }
+                    )
                 }
             }
         }
