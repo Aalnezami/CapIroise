@@ -118,7 +118,7 @@ fun Zonebase(
                                             .padding(horizontal = 10.dp, vertical = 2.dp)
                                     ) {
                                         Text(
-                                            text = "${parcours.typeRando.icone}${parcours.typeRando.label}",
+                                            text = "${parcours.typeRando.icone} ${parcours.typeRando.label}",
                                             fontSize = 12.sp,
                                             color = Color.ArdoiseFoncee
                                         )
@@ -142,7 +142,7 @@ fun Zonebase(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            text = "${parcours.niveau.icone}${parcours.niveau.label}",
+                                            text = "${parcours.niveau.icone} ${parcours.niveau.label}",
                                             color = parcours.niveau.couleurAccent,
                                             lineHeight = 13.sp,
                                             fontSize = 12.sp,
@@ -153,7 +153,7 @@ fun Zonebase(
 
                                 // Trajet Départ -> Arrivée
                                 Text(
-                                    text = "${parcours.depart} →${parcours.arrivee}",
+                                    text = "${parcours.depart} → ${parcours.arrivee}",
                                     fontSize = 12.sp,
                                     color = Color.DarkGray
                                 )
@@ -164,7 +164,7 @@ fun Zonebase(
             }
         }
 
-        // COLONNE DE DROITE : Détails du parcours sélectionné
+        // COLONNE DE DROITE : Carte interactive + Détails du parcours sélectionné
         Card(
             modifier = Modifier
                 .weight(2f)
@@ -176,68 +176,78 @@ fun Zonebase(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(20.dp),
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                // 1. La carte MapLibre (prend tout l'espace restant en hauteur)
+                CarteCapIroise(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(350.dp)
+                        .border(1.dp, Color(0xFFD8E2E8))
+                )
+
+                // 2. Fiche récapitulative du parcours sélectionné en bas
                 val parcours = parcoursSelectionne
                 if (parcours != null) {
-                    Text(
-                        text = parcours.nom,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.ArdoiseFoncee
-                    )
-                    Text(
-                        text = "Trajet : ${parcours.depart} →${parcours.arrivee}",
-                        fontSize = 15.sp,
-                        color = Color.DarkGray
-                    )
-                    Text(
-                        text = "Distance : ${parcours.distanceKM} km",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = "Niveau : ${parcours.niveau.icone}${parcours.niveau.label}",
-                        fontSize = 15.sp,
-                        color = parcours.niveau.couleurAccent,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = "Type : ${parcours.typeRando.icone}${parcours.typeRando.label}",
-                        fontSize = 15.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color.FondDoux,
-                        border = BorderStroke(1.dp, Color(0xFFD8E2E8)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
-                                text = "Conseil de repli",
+                                text = parcours.nom,
+                                style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.BleuIroise
+                                color = Color.ArdoiseFoncee
                             )
-                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = parcours.conseilRepli,
-                                color = Color.ArdoiseFoncee,
-                                fontSize = 14.sp
+                                text = "${parcours.niveau.icone} ${parcours.niveau.label} • ${parcours.distanceKM} km",
+                                fontSize = 14.sp,
+                                color = parcours.niveau.couleurAccent,
+                                fontWeight = FontWeight.SemiBold
                             )
+                        }
+
+                        Text(
+                            text = "Trajet : ${parcours.depart} → ${parcours.arrivee} (${parcours.typeRando.icone} ${parcours.typeRando.label})",
+                            fontSize = 14.sp,
+                            color = Color.DarkGray
+                        )
+
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = Color.FondDoux,
+                            border = BorderStroke(1.dp, Color(0xFFD8E2E8)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text(
+                                    text = "Conseil de repli",
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.BleuIroise,
+                                    fontSize = 13.sp
+                                )
+                                Text(
+                                    text = parcours.conseilRepli,
+                                    color = Color.ArdoiseFoncee,
+                                    fontSize = 13.sp
+                                )
+                            }
                         }
                     }
                 } else {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color.FondDoux,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Sélectionnez un parcours à gauche pour afficher les détails.",
-                            color = Color.Gray
+                            text = "Sélectionnez un itinéraire dans la liste à gauche pour afficher sa fiche et son conseil de repli.",
+                            color = Color.DarkGray,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(12.dp)
                         )
                     }
                 }
@@ -245,7 +255,6 @@ fun Zonebase(
         }
     }
 }
-
 val listeParcoursFictifs = listOf(
     Parcours(
         nom = "Sentier des Douaniers",

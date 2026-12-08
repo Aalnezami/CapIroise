@@ -12,6 +12,10 @@ dependencies:
   - $compose.hotReload.runtimeApi
   - $libs.androidx.lifecycle.viewmodel.compose
   - $libs.androidx.lifecycle.runtime.compose
+  - org.jxmapviewer:jxmapviewer2:2.8
+
+dependencies@jvm:
+  - org.maplibre.compose:maplibre-compose-runtime-opengl-windows-x64:0.20.0
 
 settings:
   compose:
