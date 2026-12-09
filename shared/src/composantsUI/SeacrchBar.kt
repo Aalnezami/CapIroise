@@ -33,7 +33,7 @@ fun SearchBar(
     filtreArrivee: String? = null,
     onArriveeChange: ((String) -> Unit)? = null,
     onInverserClick: (() -> Unit)? = null,
-    maxLargeurChamp: Dp = 380.dp
+    maxLargeurChamp: Dp = 328.dp
 ) {
     var departInterne by remember { mutableStateOf("") }
     var arriveeInterne by remember { mutableStateOf("") }

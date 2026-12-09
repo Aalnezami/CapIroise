@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 val Color.Companion.BleuIroise: Color
@@ -22,13 +23,20 @@ val Color.Companion.FondDoux: Color
     get() = Color(0xFFF4F7F9)
 
 @Composable
-fun LogoCapIroise(modifier: Modifier = Modifier) {
+fun LogoCapIroise(
+    modifier: Modifier = Modifier,
+    largeurChamp: Dp = 226.dp
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.padding(end = 8.dp)
+        horizontalArrangement = Arrangement.Center,
+        modifier = modifier
+            .width(largeurChamp)
+            .padding(end = 8.dp)
     ) {
-        Canvas(modifier = Modifier.size(32.dp)) {
+        Canvas(
+            modifier = Modifier.size(32.dp)
+        ) {
             drawCircle(color = Color.BleuIroise)
             val aiguille = Path().apply {
                 moveTo(size.width * 0.5f, size.height * 0.18f)
@@ -43,7 +51,9 @@ fun LogoCapIroise(modifier: Modifier = Modifier) {
             text = "CapIroise",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.ArdoiseFoncee
+            color = Color.ArdoiseFoncee,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }

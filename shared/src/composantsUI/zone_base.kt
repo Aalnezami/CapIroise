@@ -181,6 +181,13 @@ fun Zonebase(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                Text(
+                    text = "Vue cartographique",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = Color.ArdoiseFoncee
+                )
+
                 // 1. Carte qui s'adapte à la hauteur restante
                 CarteCapIroise(
                     listeParcours = listeParcours,
