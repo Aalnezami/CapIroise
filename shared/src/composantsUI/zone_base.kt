@@ -27,6 +27,8 @@ fun Zonebase(
     listeParcours: List<Parcours> = listeParcoursFictifs,
     modifier: Modifier = Modifier
 ) {
+    // État partagé entre la liste de gauche et la carte/fiche de droite :
+    // null = aucun parcours ouvert ; non-null = parcours actuellement affiché sur la carte
     var parcoursSelectionne by remember { mutableStateOf<Parcours?>(null) }
 
     Row(
@@ -35,7 +37,9 @@ fun Zonebase(
             .padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // COLONNE DE GAUCHE : Liste des parcours
+        // =====================================================================
+        // COLONNE DE GAUCHE (1/3 de la largeur) : Liste défilante des randonnées
+        // =====================================================================
         Card(
             modifier = Modifier
                 .weight(1f)
@@ -45,6 +49,7 @@ fun Zonebase(
             shape = RoundedCornerShape(10.dp)
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
+                // En-tête affichant le compteur dynamique de résultats filtrés
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -59,6 +64,7 @@ fun Zonebase(
                     )
                 }
 
+                // Liste virtuelle des cartes de randonnées
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
@@ -79,6 +85,8 @@ fun Zonebase(
                                     color = if (estSelectionne) Color.BleuIroise else Color(0xFFCBD5E1),
                                     shape = itemShape
                                 )
+                                // DÉCLENCHEUR : sélectionne ce parcours, ce qui provoque la recomposition
+                                // de CarteCapIroise (à droite) et l'ouverture de la fiche détails
                                 .clickable { parcoursSelectionne = parcours }
                                 .padding(10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -88,10 +96,12 @@ fun Zonebase(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
+                                // Miniatures photos du parcours
                                 GalerieParcours(
                                     parcours.photos
                                 )
 
+                                // Titre de la randonnée
                                 Text(
                                     text = parcours.nom,
                                     fontWeight = FontWeight.Bold,
@@ -99,11 +109,12 @@ fun Zonebase(
                                     color = Color.ArdoiseFoncee
                                 )
 
-                                // Badges Distance & Type de rando
+                                // Ligne de badges : Distance, Type de terrain, Niveau de difficulté
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
+                                    // Badge distance en km
                                     Box(
                                         modifier = Modifier
                                             .border(1.dp, Color(0xFFCBD5E1), shape = itemShape)
@@ -116,6 +127,7 @@ fun Zonebase(
                                         )
                                     }
 
+                                    // Badge type de parcours (ex: Falaises, Littoral)
                                     Box(
                                         modifier = Modifier
                                             .border(1.dp, Color(0xFFCBD5E1), shape = itemShape)
@@ -128,7 +140,7 @@ fun Zonebase(
                                         )
                                     }
 
-                                    // Badge NiveauRando
+                                    // Badge niveau coloré selon la difficulté
                                     Box(
                                         modifier = Modifier
                                             .background(
@@ -153,7 +165,7 @@ fun Zonebase(
                                     }
                                 }
 
-                                // Trajet Départ -> Arrivée
+                                // Résumé textuel du point de départ vers le point d'arrivée
                                 Text(
                                     text = "${parcours.depart} → ${parcours.arrivee}",
                                     fontSize = 12.sp,
@@ -166,7 +178,9 @@ fun Zonebase(
             }
         }
 
-        // COLONNE DE DROITE : Carte interactive + Détails du parcours sélectionné
+        // =====================================================================
+        // COLONNE DE DROITE (2/3 de la largeur) : Carte JXMapViewer2 + Fiche détails
+        // =====================================================================
         Card(
             modifier = Modifier
                 .weight(2f)
@@ -188,7 +202,11 @@ fun Zonebase(
                     color = Color.ArdoiseFoncee
                 )
 
-                // 1. Carte qui s'adapte à la hauteur restante
+                // 1. COMPOSANT CARTE (CarteCapIroise.kt) :
+                // C'est à l'intérieur de ce composant que se font :
+                // - Le calcul du centre géométrique (moyenne des latitudes/longitudes de pointsTrace)
+                // - La conversion GPS -> pixels écran via tileFactory.geoToPixel() - viewportBounds
+                // - Le dessin de la ligne bleue et des marqueurs départ (vert) / arrivée (rouge)
                 CarteCapIroise(
                     listeParcours = listeParcours,
                     parcoursSelectionne = parcoursSelectionne,
@@ -199,7 +217,7 @@ fun Zonebase(
                         .border(1.dp, Color(0xFFD8E2E8), RoundedCornerShape(10.dp))
                 )
 
-                // 2. Fiche du parcours ouvert
+                // 2. PANNEAU DE DÉTAILS (affiché uniquement lorsqu'un parcours est sélectionné)
                 val parcours = parcoursSelectionne
                 if (parcours != null) {
                     Surface(
@@ -214,7 +232,7 @@ fun Zonebase(
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            // Bandeau indiquant clairement que la fiche est ouverte + bouton fermer
+                            // En-tête de la fiche avec pastille d'état, titre, difficulté et bouton de fermeture
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -255,6 +273,8 @@ fun Zonebase(
                                         color = parcours.niveau.couleurAccent,
                                         fontWeight = FontWeight.SemiBold
                                     )
+                                    // Bouton fermer : remet parcoursSelectionne à null,
+                                    // ce qui masque la fiche et recentre la carte sur la vue globale
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(6.dp))
@@ -272,12 +292,14 @@ fun Zonebase(
                                 }
                             }
 
+                            // Ligne récapitulative de l'itinéraire et du type de randonnée
                             Text(
                                 text = "Trajet : ${parcours.depart} → ${parcours.arrivee} (${parcours.typeRando.icone} ${parcours.typeRando.label})",
                                 fontSize = 13.sp,
                                 color = Color.DarkGray
                             )
 
+                            // Section basse : Conseil de repli météo à gauche + Galerie photos de repli à droite
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
