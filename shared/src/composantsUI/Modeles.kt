@@ -50,6 +50,18 @@ enum class DepartDe(
     GARE("Gare", "🚉")
 }
 
+enum class Paysages(
+    val label: String,
+    val icone: String
+) {
+    LACS_ET_RIVIERES(label = "Lacs et rivières", icone = "🏞️"),
+    FORETS(label = "Forêts", icone = "🌲"),
+    COTE(label = "Côte", icone = "🌊"),
+    PARCS(label = "Parcs", icone = "🌳"),
+    GROTTES(label = "Grottes", icone = "🕳️"),
+    SOMMETS(label = "Sommets", icone = "⛰️")
+}
+
 data class Parcours(
     val nom : String,
     val depart : String,

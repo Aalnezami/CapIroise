@@ -45,11 +45,13 @@ fun FiltresBarCapIroise(
     var typeSelectionne by remember { mutableStateOf<TypeRando?>(null) }
     var rayonSelectionne by remember { mutableStateOf<Rayons?>(null) }
     var departSelectionne by remember { mutableStateOf<DepartDe?>(null) }
+    var paysageSelectionne by remember { mutableStateOf<Paysages?>(null) }
 
     val optionsNiveau = listOf("Tous") + NiveauRando.entries.map { "${it.icone} ${it.label}" }
     val optionsType = listOf("Tous") + TypeRando.entries.map { "${it.icone} ${it.label}" }
     val optionsRayons = listOf("Tous") + Rayons.entries.map { "${it.perimetre} ${it.unite}" }
     val optionsDepart = listOf("Tous") + DepartDe.entries.map { "${it.icone} ${it.label}" }
+    val optionsPaysages = listOf("Tous") + Paysages.entries.map { "${it.icone} ${it.label}" }
 
     val orangeIroise = Color(0xFFEA580C)
 
@@ -100,10 +102,10 @@ fun FiltresBarCapIroise(
 
         FiltreMenu(
             titre = "Paysages",
-            texteActuel = typeSelectionne?.let { "${it.icone} ${it.label}" } ?: "Tous",
-            options = optionsType,
+            texteActuel = paysageSelectionne?.let { "${it.icone} ${it.label}" } ?: "Tous",
+            options = optionsPaysages,
             onSelect = { choisi ->
-                typeSelectionne = TypeRando.entries.find { "${it.icone} ${it.label}" == choisi }
+                paysageSelectionne = Paysages.entries.find { "${it.icone} ${it.label}" == choisi }
             },
             modifier = Modifier.weight(1f)
         )
@@ -114,6 +116,7 @@ fun FiltresBarCapIroise(
                 typeSelectionne = null
                 rayonSelectionne = null
                 departSelectionne = null
+                paysageSelectionne = null
                 onResetClick?.invoke()
             },
             shape = RoundedCornerShape(8.dp),
@@ -132,7 +135,7 @@ fun FiltresBarCapIroise(
         }
 
         Button(
-            onClick = { /* TODO: ouvrir écran / modale planification d'itinéraire */ },
+            onClick = { /* TODO */ },
             shape = RoundedCornerShape(8.dp),
             border = BorderStroke(1.dp, orangeIroise.copy(alpha = 0.85f)),
             colors = ButtonDefaults.buttonColors(

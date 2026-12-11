@@ -35,7 +35,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 
 /**
- * Filtre avec liste horizontale flottante (sans déplacer les éléments de la page).
+ * Filtre avec liste horizontale flottante.
  * S'affiche au clic, se ferme après sélection ou clic extérieur.
  */
 @Composable
@@ -47,10 +47,14 @@ fun FiltreMenu(
     modifier: Modifier = Modifier,
     maxLargeurChamp: Dp = 220.dp
 ) {
+    // retient si le menu est déployé (true) ou fermé (false)
+    // empêche Compose de remettre ouvert à false à chaque recomposition
     var ouvert by remember { mutableStateOf(false) }
     val forme = RoundedCornerShape(8.dp)
 
-    Box(modifier = modifier) {
+    Box(
+        modifier = modifier
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
@@ -90,7 +94,9 @@ fun FiltreMenu(
 
         if (ouvert) {
             Popup(
+                // une boîte de 42 pixels
                 offset = IntOffset(x = 0, y = 42),
+                // ferme automatiquement la liste si l'utilisateur clique ailleurs sur l'écran
                 onDismissRequest = { ouvert = false },
                 properties = PopupProperties(focusable = true)
             ) {
@@ -125,6 +131,7 @@ fun FiltreMenu(
                                         shape = chipShape
                                     )
                                     .clickable {
+                                        // informer le père de la valeur choisie et fermer la liste
                                         onSelect(option)
                                         ouvert = false
                                     }

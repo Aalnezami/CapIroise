@@ -34,15 +34,21 @@ fun LogoCapIroise(
             .width(largeurChamp)
             .padding(end = 8.dp)
     ) {
+        //fixe une boîte carrée de 32.dp de large par 32.dp de haut
         Canvas(
             modifier = Modifier.size(32.dp)
         ) {
             drawCircle(color = Color.BleuIroise)
             val aiguille = Path().apply {
+                //Place le point de départ en haut au centre
                 moveTo(size.width * 0.5f, size.height * 0.18f)
+                // Trace une ligne vers en bas à droite
                 lineTo(size.width * 0.72f, size.height * 0.72f)
+                // Remonte légèrement vers le centre
                 lineTo(size.width * 0.5f, size.height * 0.58f)
+                // Descend vers en bas à gauche
                 lineTo(size.width * 0.28f, size.height * 0.72f)
+                // Relie le dernier point au point initial
                 close()
             }
             drawPath(path = aiguille, color = Color.White)

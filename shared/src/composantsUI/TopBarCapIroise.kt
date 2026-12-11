@@ -5,15 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-
 
 /**
  * Bandeau supérieur de CapIroise : identité visuelle, recherche départ/arrivée
@@ -45,14 +40,50 @@ fun TopBarCapIroise(
     // États locaux utilisés uniquement si le parent ne fournit pas de contrôle externe
     var departInterne by remember { mutableStateOf("") }
     var arriveeInterne by remember { mutableStateOf("") }
-    val departActuel = filtreDepart ?: departInterne
-    val arriveeActuelle = filtreArrivee ?: arriveeInterne
+    var departActuel = filtreDepart ?: departInterne
+    var arriveeActuelle = filtreArrivee ?: arriveeInterne
+
+    /*
+        une fonction nommée mettreAJourDepart
+        qui prend le nouveau texte tapé dans le champ Départ (nouvelleValeur: String)
+        et met à jour ce qu'il faut.
+     */
+    val mettreAJourDepart: (String) -> Unit = { nouvelleValeur ->
+        if (filtreDepart == null) {
+            departInterne = nouvelleValeur
+        }
+        onDepartChange?.invoke(nouvelleValeur)
+    }
+
+    val mettreAJourArrivee: (String) -> Unit = { nouvelleValeur ->
+        if (filtreArrivee == null) {
+            arriveeInterne = nouvelleValeur
+        }
+        onArriveeChange?.invoke(nouvelleValeur)
+    }
+
+    val inverserChamps: () -> Unit = {
+        // si le parent a deja fourni sa propre fonction onInverserClick()
+        // alors, utilise la
+        // sinon, fait ce qui est dans le else
+        if (onInverserClick != null) {
+            onInverserClick()
+        } else {
+            val ancienDepart = departActuel
+            val ancienneArrivee = arriveeActuelle
+            if (filtreDepart == null) departInterne = ancienneArrivee
+            if (filtreArrivee == null) arriveeInterne = ancienDepart
+            onDepartChange?.invoke(ancienneArrivee)
+            onArriveeChange?.invoke(ancienDepart)
+        }
+    }
+
     val gererReset: () -> Unit = {
         if (onResetClick != null) {
             onResetClick()
         } else {
-            departInterne = ""
-            arriveeInterne = ""
+            mettreAJourDepart("")
+            mettreAJourArrivee("")
             onDepartChange?.invoke("")
             onArriveeChange?.invoke("")
         }
@@ -63,7 +94,7 @@ fun TopBarCapIroise(
             .fillMaxWidth()
             .padding(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, Color(0xFFD8E2E8)),
+        border = BorderStroke(1.dp, Color.BleuIroise),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(10.dp)
     ) {
@@ -81,12 +112,12 @@ fun TopBarCapIroise(
 
                 // barre de recherche
                 SearchBar(
-                    modifier = Modifier.weight(1f),
-                    filtreDepart = filtreDepart,
-                    onDepartChange = onDepartChange,
-                    filtreArrivee = filtreArrivee,
-                    onArriveeChange = onArriveeChange,
-                    onInverserClick = onInverserClick
+                    depart = departActuel,
+                    onDepartChange = mettreAJourDepart,
+                    arrivee = arriveeActuelle,
+                    onArriveeChange = mettreAJourArrivee,
+                    onInverserClick = inverserChamps,
+                    modifier = Modifier.weight(1f)
                 )
 
                 // icônes d'action rapide favoris, profil, notif ...

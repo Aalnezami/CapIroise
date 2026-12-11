@@ -27,30 +27,22 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun SearchBar(
+    depart: String,
+    onDepartChange: (String) -> Unit,
+    arrivee: String,
+    onArriveeChange: (String) -> Unit,
+    onInverserClick: () -> Unit,
     modifier: Modifier = Modifier,
-    filtreDepart: String? = null,
-    onDepartChange: ((String) -> Unit)? = null,
-    filtreArrivee: String? = null,
-    onArriveeChange: ((String) -> Unit)? = null,
-    onInverserClick: (() -> Unit)? = null,
     maxLargeurChamp: Dp = 328.dp
 ) {
-    var departInterne by remember { mutableStateOf("") }
-    var arriveeInterne by remember { mutableStateOf("") }
-
-    val departActuel = filtreDepart ?: departInterne
-    val arriveeActuelle = filtreArrivee ?: arriveeInterne
-
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         ChampModerne(
-            valeur = departActuel,
-            onValeurChange = { nouvelleValeur ->
-                onDepartChange?.invoke(nouvelleValeur) ?: run { departInterne = nouvelleValeur }
-            },
+            valeur = depart,
+            onValeurChange = onDepartChange,
             placeholder = "Départ...",
             iconeGauche = "🔍",
             modifier = Modifier
@@ -59,15 +51,7 @@ fun SearchBar(
         )
 
         Button(
-            onClick = {
-                if (onInverserClick != null) {
-                    onInverserClick()
-                } else {
-                    val temp = departInterne
-                    departInterne = arriveeInterne
-                    arriveeInterne = temp
-                }
-            },
+            onClick = onInverserClick,
             shape = RoundedCornerShape(8.dp),
             contentPadding = PaddingValues(0.dp),
             colors = ButtonDefaults.buttonColors(
@@ -81,10 +65,8 @@ fun SearchBar(
         }
 
         ChampModerne(
-            valeur = arriveeActuelle,
-            onValeurChange = { nouvelleValeur ->
-                onArriveeChange?.invoke(nouvelleValeur) ?: run { arriveeInterne = nouvelleValeur }
-            },
+            valeur = arrivee,
+            onValeurChange = onArriveeChange,
             placeholder = "Arrivée...",
             iconeGauche = "📍",
             modifier = Modifier

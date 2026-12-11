@@ -182,14 +182,16 @@ fun GalerieRepliParcours(
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                repeat(photos.size) { i ->
+                repeat(
+                    photos.size
+                ) { i ->
                     val actif = pagerState.currentPage == i
                     Box(
                         modifier = Modifier
                             .size(if (actif) 7.dp else 6.dp)
                             .clip(CircleShape)
                             .background(
-                                if (actif) Color.White
+                                if (actif) Color.BleuIroise
                                 else Color.White.copy(alpha = 0.45f)
                             )
                     )
